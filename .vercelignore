@@ -1,0 +1,13 @@
+.venv
+.env
+.env.local
+instance
+logs
+tests
+.pytest_cache
+__pycache__
+.claude
+supabase
+DEPLOY_SECRETS.txt
+/*.md
+/*.html

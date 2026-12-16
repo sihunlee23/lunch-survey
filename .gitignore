@@ -1,0 +1,16 @@
+.env
+instance/
+logs/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.vercel/
+.env*.local
+supabase/.temp/
+supabase/.branches/
+DEPLOY_SECRETS.txt
+
+.vercel
+.env*
+!.env.example

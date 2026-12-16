@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="poll-ms" content="{{ poll_ms }}">
+<title>희망 급식 메뉴 / 건의사항 조사</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍚</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+<div id="banner" class="banner hide" role="status"></div>
+
+<section id="login" class="hide">
+ <form class="lcard" id="loginForm" autocomplete="off">
+  <svg viewBox="0 0 300 170" aria-hidden="true">
+   <rect x="8" y="14" width="284" height="148" rx="26" fill="#9aa3ab"/>
+   <rect x="8" y="8" width="284" height="148" rx="26" fill="#cfd6dc"/>
+   <rect x="22" y="22" width="78" height="52" rx="14" fill="#b4bcc3"/><rect x="111" y="22" width="78" height="52" rx="14" fill="#b4bcc3"/><rect x="200" y="22" width="78" height="52" rx="14" fill="#b4bcc3"/>
+   <rect x="22" y="84" width="124" height="60" rx="16" fill="#b4bcc3"/><rect x="154" y="84" width="124" height="60" rx="16" fill="#b4bcc3"/>
+   <ellipse cx="61" cy="50" rx="30" ry="15" fill="#3f9b5f"/><ellipse cx="54" cy="46" rx="10" ry="5" fill="#6fcf92"/>
+   <g fill="#f3b63f"><circle cx="135" cy="48" r="10"/><circle cx="152" cy="44" r="10"/><circle cx="166" cy="52" r="10"/></g>
+   <ellipse cx="239" cy="50" rx="30" ry="15" fill="#e4513a"/><ellipse cx="232" cy="46" rx="9" ry="4" fill="#ff8a73"/>
+   <ellipse cx="84" cy="116" rx="52" ry="22" fill="#fffdf6"/><ellipse cx="74" cy="110" rx="22" ry="7" fill="#fff"/>
+   <ellipse cx="216" cy="116" rx="52" ry="22" fill="#e98b3a"/><ellipse cx="216" cy="114" rx="40" ry="14" fill="#f4a85a"/><circle cx="200" cy="112" r="5" fill="#3f9b5f"/><circle cx="228" cy="118" r="4" fill="#fff3a1"/>
+  </svg>
+  <h1>희망 급식 메뉴 / 건의사항 조사</h1>
+  <p>먹고 싶은 메뉴와 급식 건의사항을 함께 모아요 🍱</p>
+  <label class="f" for="pw" style="text-align:left">비밀번호</label>
+  <div class="lrow"><input type="password" id="pw" placeholder="비밀번호 입력"><button class="btn" type="submit">입장</button></div>
+  <div class="msg no" id="pwMsg" role="alert"></div>
+  <div class="hint">직원과 관리자는 서로 다른 비밀번호로 들어옵니다.</div>
+ </form>
+</section>
+
+<section id="app" class="hide">
+ <header class="top"><div class="wrap">
+  <h1>🍚 희망 급식 메뉴 / 건의사항 조사</h1>
+  <span class="mode" id="modeTag">직원 모드</span>
+  <button class="btn ghost sm" id="logout" type="button">로그아웃</button>
+ </div></header>
+ <div class="wrap">
+  <div class="stats" id="stats"></div>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+ </div>
+ <main class="wrap">
+  <div id="meBox" class="me">
+   <span class="lab">🙋 내 정보</span>
+   <div><label class="f" for="meName">이름 <span class="req">*</span></label><input type="text" id="meName" maxlength="20" placeholder="예: 김하늘"></div>
+   <div><label class="f" for="meDept">소속 부서 <span class="req">*</span></label><input type="text" id="meDept" maxlength="30" placeholder="예: 인사팀"></div>
+   <small>등록과 👍 추천에 쓰입니다. 추천은 이름+부서 기준으로 메뉴·글마다 한 번만 할 수 있어요.</small>
+  </div>
+
+  <section id="p-reg" class="panel">
+   <div class="ph"><div><h2>✏️ 등록하기</h2><p>먹고 싶은 메뉴나 급식에 바라는 점을 남겨 주세요.</p></div></div>
+   <form class="form" id="regForm" autocomplete="off" novalidate>
+    <div class="seg" role="radiogroup" aria-label="등록 유형">
+     <label><input type="radio" name="kind" value="menu" checked> 🍜 메뉴 요청</label>
+     <label><input type="radio" name="kind" value="sug"> 📮 건의사항</label>
+    </div>
+    <div id="fMenu">
+     <div class="fld"><label class="f" for="mName">메뉴명 <span class="req">*</span></label><input type="text" id="mName" maxlength="40" placeholder="예: 마라탕"></div>
+     <div class="fld"><label class="f" for="mCmt">한 줄 코멘트 (선택)</label><input type="text" id="mCmt" maxlength="80" placeholder="예: 덜 맵게 해 주시면 좋겠어요"></div>
+    </div>
+    <div id="fSug" class="hide">
+     <div class="fld"><label class="f" for="sTitle">제목 <span class="req">*</span></label><input type="text" id="sTitle" maxlength="60" placeholder="예: 배식 시간 조정 건의"></div>
+     <div class="fld"><label class="f" for="sBody">내용 <span class="req">*</span></label><textarea id="sBody" maxlength="1500" placeholder="자세한 내용을 적어 주세요"></textarea></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="anon"> 익명으로 등록 (이름과 부서 대신 "익명"으로 표시)</label>
+    <button class="btn" type="submit" style="margin-top:8px;min-width:140px">등록하기</button>
+    <div class="msg" id="regMsg" role="status"></div>
+   </form>
+  </section>
+
+  <section id="p-wall" class="panel hide"></section>
+  <section id="p-picked" class="panel hide"></section>
+  <section id="p-board" class="panel hide"></section>
+  <section id="p-am" class="panel hide"></section>
+  <section id="p-as" class="panel hide"></section>
+ </main>
+</section>
+
+<div id="ov" class="ov hide" role="dialog" aria-modal="true" aria-labelledby="ovT">
+ <form class="dlg" id="rejForm">
+  <h2 id="ovT">비선정 사유 입력</h2>
+  <p id="ovSub"></p>
+  <label class="f" for="rejWhy">사유 <span class="req">*</span></label>
+  <textarea id="rejWhy" maxlength="300" placeholder="예: 조리 설비 문제로 이번 달 제공이 어렵습니다"></textarea>
+  <div class="msg no" id="rejMsg" role="alert"></div>
+  <div class="acts" style="margin-top:8px"><button type="button" class="btn ghost" id="rejCancel">취소</button><button class="btn" type="submit">비선정 처리</button></div>
+ </form>
+</div>
+<div id="toast" class="toast hide" role="status"></div>
+</body>
+</html>
